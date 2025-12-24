@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Gia công Thép</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #999;
+            font-size: 14px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: white;
+            color: #666;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Form Section */
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-card h2 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-box p {
+            font-size: 13px;
+            color: #333;
+            margin: 5px 0;
+            font-family: inherit;
+        }
+
+        .info-box strong {
+            color: #667eea;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            padding: 10px 20px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            background: #ff3838;
+        }
+
+        .btn-export {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-family: inherit;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: inherit;
+        }
+
+        /* Order List */
+        .order-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .order-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .order-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+        }
+
+        .order-code {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-family: inherit;
+        }
+
+        .order-customer {
+            font-size: 12px;
+            opacity: 0.9;
+            font-family: inherit;
+        }
+
+        .order-body {
+            padding: 20px;
+            display: none;
+        }
+
+        .order-body.active {
+            display: block;
+        }
+
+        .order-meta {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            border-top: 1px solid #f0f0f0;
+            font-size: 13px;
+            color: #666;
+            font-family: inherit;
+        }
+
+        .order-qty {
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .metric {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 5px;
+            font-family: inherit;
+        }
+
+        .metric-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            font-family: inherit;
+        }
+
+        /* Balance Status */
+        .balance-good {
+            background: linear-gradient(135deg, #11998e15 0%, #38ef7d15 100%);
+            border-left: 4px solid #38ef7d;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .balance-bad {
+            background: linear-gradient(135deg, #ff475715 0%, #ff040015 100%);
+            border-left: 4px solid #ff4757;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .balance-text {
+            font-size: 13px;
+            color: #333;
+            font-family: inherit;
+        }
+
+        .balance-status {
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 8px;
+            font-family: inherit;
+        }
+
+        .balance-good .balance-status {
+            color: #38ef7d;
+        }
+
+        .balance-bad .balance-status {
+            color: #ff4757;
+        }
+
+        /* Input Group */
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-group .form-group {
+            margin: 0;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-buttons button {
+            flex: 1;
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: white;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .empty-state p {
+            color: #999;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        /* Waste Rate Badge */
+        .waste-badge {
+            display: inline-block;
+            background: #ff4757;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 5px;
+            font-family: inherit;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .order-list {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏭 Quản lý Gia công Thép</h1>
+            <p>Kiểm kê vật tư & Cân đối hao hụt (Linh động theo từng đơn)</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('list')">📋 Danh sách ĐH</button>
+            <button class="tab-btn" onclick="switchTab('create')">➕ Tạo ĐH mới</button>
+        </div>
+
+        <!-- TAB: Create -->
+        <div id="create" class="tab-content">
+            <div class="form-card">
+                <h2>Nhập đơn gia công mới</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Mã khách hàng</label>
+                        <input type="text" id="customerCode" placeholder="CUST001">
+                    </div>
+                    <div class="form-group">
+                        <label>Mã đơn gia công</label>
+                        <input type="text" id="orderCode" placeholder="PO001">
+                    </div>
+                    <div class="form-group">
+                        <label>Ngày nhận thép</label>
+                        <input type="date" id="receivedDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Tổng liệu (kg)</label>
+                        <input type="number" id="totalQty" placeholder="1000" step="0.01" oninput="calculateWaste()">
+                    </div>
+                    <div class="form-group">
+                        <label>Tỷ lệ hao hụt (%) - Mặc định 1.8%</label>
+                        <input type="number" id="wasteRate" placeholder="1.8" step="0.01" value="1.8" oninput="calculateWaste()">
+                    </div>
+                </div>
+
+                <div id="wasteBox" style="display: none;">
+                    <div class="info-box">
+                        <p>Tổng liệu: <strong id="wasteTotal">0</strong> kg</p>
+                        <p>Tỷ lệ hao hụt: <strong id="wasteRateDisplay">1.8</strong>%</p>
+                        <p>Hao hụt: <strong id="wasteAmount">0</strong> kg</p>
+                        <p>Có thể giao tối đa: <strong id="maxDeliverable">0</strong> kg</p>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="addOrder()">+ Thêm đơn hàng</button>
+            </div>
+        </div>
+
+        <!-- TAB: List -->
+        <div id="list" class="tab-content active">
+            <div id="stats" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Tổng ĐH</div>
+                        <div class="stat-value" id="totalOrders">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Tổng liệu</div>
+                        <div class="stat-value" id="totalQtyAll">0 kg</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Tổng hao hụt</div>
+                        <div class="stat-value" id="totalWaste">0 kg</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Cân đối</div>
+                        <div class="stat-value" id="balanceStatus">✓</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="orderList" class="order-list">
+                <!-- Orders will be inserted here -->
+            </div>
+
+            <div id="emptyState" class="empty-state">
+                <p>📭 Chưa có đơn hàng. Tạo đơn mới để bắt đầu.</p>
+            </div>
+
+            <div id="exportBtn" style="display: none; margin-top: 20px;">
+                <button class="btn-export" onclick="exportToExcel()">📊 Xuất báo cáo Excel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+    <script>
+        let orders = [];
+
+        // Set default date
+        document.getElementById('receivedDate').valueAsDate = new Date();
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function calculateWaste() {
+            const qty = parseFloat(document.getElementById('totalQty').value) || 0;
+            const wasteRate = parseFloat(document.getElementById('wasteRate').value) || 1.8;
+            const waste = qty * wasteRate / 100;
+            const max = qty - waste;
+
+            if (qty > 0) {
+                document.getElementById('wasteBox').style.display = 'block';
+                document.getElementById('wasteTotal').textContent = qty.toFixed(2);
+                document.getElementById('wasteRateDisplay').textContent = wasteRate.toFixed(2);
+                document.getElementById('wasteAmount').textContent = waste.toFixed(2);
+                document.getElementById('maxDeliverable').textContent = max.toFixed(2);
+            } else {
+                document.getElementById('wasteBox').style.display = 'none';
+            }
+        }
+
+        function addOrder() {
+            const customerCode = document.getElementById('customerCode').value;
+            const orderCode = document.getElementById('orderCode').value;
+            const receivedDate = document.getElementById('receivedDate').value;
+            const totalQty = parseFloat(document.getElementById('totalQty').value);
+            const wasteRate = parseFloat(document.getElementById('wasteRate').value) || 1.8;
+
+            if (!customerCode || !orderCode || !receivedDate || !totalQty) {
+                alert('Vui lòng nhập đầy đủ thông tin');
+                return;
+            }
+
+            const waste = totalQty * wasteRate / 100;
+            const order = {
+                id: Date.now(),
+                customerCode,
+                orderCode,
+                receivedDate,
+                totalQty,
+                wasteRate,
+                waste: waste,
+                inProduction: 0,
+                finished: 0,
+                delivered: 0,
+                remaining: totalQty - waste
+            };
+
+            orders.push(order);
+            document.getElementById('customerCode').value = '';
+            document.getElementById('orderCode').value = '';
+            document.getElementById('totalQty').value = '';
+            document.getElementById('wasteRate').value = '1.8';
+            document.getElementById('wasteBox').style.display = 'none';
+            renderOrders();
+
+            alert('✓ Thêm đơn hàng thành công');
+        }
+
+        function deleteOrder(id) {
+            if (confirm('Bạn chắc chắn xoá đơn này?')) {
+                orders = orders.filter(o => o.id !== id);
+                renderOrders();
+            }
+        }
+
+        function calculateBalance(order) {
+            const total = order.inProduction + order.finished + order.delivered + order.remaining + order.waste;
+            const difference = order.totalQty - total;
+            const isBalanced = Math.abs(difference) <= 0.01;
+            return { total, difference, isBalanced };
+        }
+
+        function toggleOrder(id) {
+            const body = document.querySelector(`[data-order-body="${id}"]`);
+            body.classList.toggle('active');
+        }
+
+        function updateOrderValue(orderId, field, value) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const numValue = parseFloat(value) || 0;
+
+            if (field === 'delivered' && numValue > order.finished) {
+                alert('Số giao không được vượt quá số hoàn thành');
+                return;
+            }
+
+            const maxDeliverable = order.totalQty - order.waste;
+            if (field === 'inProduction' && numValue > maxDeliverable) {
+                alert(`Số sản xuất không được vượt quá ${maxDeliverable.toFixed(2)} kg`);
+                return;
+            }
+
+            order[field] = numValue;
+
+            // Recalculate remaining
+            if (field !== 'remaining') {
+                order.remaining = maxDeliverable - (order.inProduction + order.finished);
+            }
+
+            renderOrders();
+        }
+
+        function renderOrders() {
+            const listContainer = document.getElementById('orderList');
+            const statsContainer = document.getElementById('stats');
+            const exportBtn = document.getElementById('exportBtn');
+            const emptyState = document.getElementById('emptyState');
+
+            if (orders.length === 0) {
+                listContainer.innerHTML = '';
+                statsContainer.style.display = 'none';
+                exportBtn.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            statsContainer.style.display = 'block';
+            exportBtn.style.display = 'block';
+
+            // Update stats
+            const totalQtySum = orders.reduce((sum, o) => sum + o.totalQty, 0);
+            const totalWasteSum = orders.reduce((sum, o) => sum + o.waste, 0);
+            const allBalanced = orders.every(o => calculateBalance(o).isBalanced);
+
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('totalQtyAll').textContent = totalQtySum.toFixed(0) + ' kg';
+            document.getElementById('totalWaste').textContent = totalWasteSum.toFixed(2) + ' kg';
+            document.getElementById('balanceStatus').textContent = allBalanced ? '✓' : '⚠';
+
+            // Render orders
+            listContainer.innerHTML = orders.map(order => {
+                const { difference, isBalanced } = calculateBalance(order);
+                const maxDeliverable = order.totalQty - order.waste;
+
+                return `
+                    <div class="order-card">
+                        <div class="order-header" onclick="toggleOrder(${order.id})">
+                            <div class="order-code">${order.orderCode}</div>
+                            <div class="order-customer">${order.customerCode}
+                                <span class="waste-badge">${order.wasteRate.toFixed(2)}%</span>
+                            </div>
+                        </div>
+                        <div class="order-meta" onclick="toggleOrder(${order.id})">
+                            <span>${order.receivedDate}</span>
+                            <span class="order-qty">${order.totalQty.toFixed(2)} kg</span>
+                        </div>
+                        <div class="order-body" data-order-body="${order.id}">
+                            <div style="margin-bottom: 15px;">
+                                <h4 style="font-size: 13px; color: #666; margin-bottom: 10px; font-weight: 600;">📊 CHỈ TIÊU KIỂM KÊ</h4>
+                                <div class="metrics-grid">
+                                    <div class="metric">
+                                        <div class="metric-label">Tổng nhận vào</div>
+                                        <div class="metric-value">${order.totalQty.toFixed(2)}</div>
+                                    </div>
+                                    <div class="metric" style="border-left-color: #667eea;">
+                                        <div class="metric-label">Đang sản xuất</div>
+                                        <div class="metric-value">${order.inProduction.toFixed(2)}</div>
+                                    </div>
+                                    <div class="metric" style="border-left-color: #38ef7d;">
+                                        <div class="metric-label">Hoàn thành</div>
+                                        <div class="metric-value">${order.finished.toFixed(2)}</div>
+                                    </div>
+                                    <div class="metric" style="border-left-color: #a29bfe;">
+                                        <div class="metric-label">Đã giao</div>
+                                        <div class="metric-value">${order.delivered.toFixed(2)}</div>
+                                    </div>
+                                    <div class="metric" style="border-left-color: #ffa502;">
+                                        <div class="metric-label">Chưa sản xuất</div>
+                                        <div class="metric-value">${order.remaining.toFixed(2)}</div>
+                                    </div>
+                                    <div class="metric" style="border-left-color: #ff4757;">
+                                        <div class="metric-label">Hao hụt (${order.wasteRate.toFixed(2)}%)</div>
+                                        <div class="metric-value">${order.waste.toFixed(2)}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="${isBalanced ? 'balance-good' : 'balance-bad'}">
+                                <div class="balance-text">
+                                    ${isBalanced ? '✅ CÂN ĐỐI' : '⚠️ CHÊNH LỆCH'}
+                                </div>
+                                <div style="font-size: 12px; margin-top: 8px; color: #666;">
+                                    ${order.inProduction.toFixed(2)} + ${order.finished.toFixed(2)} + ${order.delivered.toFixed(2)} + ${order.remaining.toFixed(2)} + ${order.waste.toFixed(2)} = ${(order.inProduction + order.finished + order.delivered + order.remaining + order.waste).toFixed(2)}
+                                </div>
+                                <div class="balance-status">
+                                    ${isBalanced ? 'Cân đối ✓' : `Chênh lệch: ${difference.toFixed(2)} kg`}
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 15px;">
+                                <h4 style="font-size: 13px; color: #666; margin-bottom: 10px; font-weight: 600;">📝 CẬP NHẬT VẬT TƯ</h4>
+                                <div class="input-group">
+                                    <div class="form-group">
+                                        <label>Đang sản xuất (kg)</label>
+                                        <input type="number" value="${order.inProduction}" step="0.01" onchange="updateOrderValue(${order.id}, 'inProduction', this.value)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Hoàn thành (kg)</label>
+                                        <input type="number" value="${order.finished}" step="0.01" onchange="updateOrderValue(${order.id}, 'finished', this.value)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Đã giao (kg)</label>
+                                        <input type="number" value="${order.delivered}" step="0.01" onchange="updateOrderValue(${order.id}, 'delivered', this.value)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Chưa sản xuất (kg)</label>
+                                        <input type="number" value="${order.remaining}" step="0.01" onchange="updateOrderValue(${order.id}, 'remaining', this.value)">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button class="btn-danger" style="margin-top: 15px; width: 100%;" onclick="deleteOrder(${order.id})">🗑️ Xoá đơn hàng</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportToExcel() {
+            const data = orders.map(order => {
+                const { difference, isBalanced } = calculateBalance(order);
+                return {
+                    'Mã Khách': order.customerCode,
+                    'Mã ĐH': order.orderCode,
+                    'Ngày nhận': order.receivedDate,
+                    'Tổng (kg)': order.totalQty.toFixed(2),
+                    'Tỷ lệ hao hụt (%)': order.wasteRate.toFixed(2),
+                    'Đang SX (kg)': order.inProduction.toFixed(2),
+                    'Hoàn (kg)': order.finished.toFixed(2),
+                    'Giao (kg)': order.delivered.toFixed(2),
+                    'Chưa SX (kg)': order.remaining.toFixed(2),
+                    'Hao hụt (kg)': order.waste.toFixed(2),
+                    'Cân đối': isBalanced ? 'OK' : difference.toFixed(2)
+                };
+            });
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Báo cáo');
+
+            // Format columns width
+            ws['!cols'] = [
+                { wch: 12 },
+                { wch: 12 },
+                { wch: 12 },
+                { wch: 10 },
+                { wch: 14 },
+                { wch: 10 },
+                { wch: 10 },
+                { wch: 10 },
+                { wch: 10 },
+                { wch: 10 },
+                { wch: 12 }
+            ];
+
+            const fileName = `steel_report_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+
+        renderOrders();
+    </script>
+</body>
+</html>
